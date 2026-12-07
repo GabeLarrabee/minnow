@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+gpiozero
+lgpio
+adafruit-blinka
+adafruit-extended-bus
+adafruit-circuitpython-ina219
+adafruit-circuitpython-tmp117
+adafruit-circuitpython-ahtx0

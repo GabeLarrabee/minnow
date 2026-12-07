@@ -1,0 +1,10 @@
+paths:
+
+  cam:
+    source: rpiCamera
+
+    rpiCameraCamID: 0
+
+    rpiCameraWidth: 1920
+    rpiCameraHeight: 1080
+    rpiCameraFPS: 30

@@ -1,0 +1,65 @@
+
+services:
+  minnow-hardware:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: minnow-hardware
+
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 10s
+
+    # Hardware access
+    devices:
+      - /dev/i2c-10:/dev/i2c-10
+      - /dev/gpiochip0:/dev/gpiochip0
+
+    environment:
+      GPIOZERO_PIN_FACTORY: lgpio
+      PYTHONUNBUFFERED: "1"
+
+    # Application configuration
+    env_file:
+      - .env
+
+    # REST API
+    ports:
+      - "8080:8080"
+
+    # Container health monitoring
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  mediamtx:
+    image: bluenviron/mediamtx:1-rpi
+    container_name: mediamtx
+
+    restart: unless-stopped
+
+    # MediaMTX's Raspberry Pi camera support works best with
+    # host networking.
+    network_mode: host
+
+    # Required for access to the Raspberry Pi camera subsystem.
+    privileged: true
+
+    # Required by the Raspberry Pi camera stack.
+    tmpfs:
+      - /dev/shm:exec
+
+    volumes:
+      # Allows the container to access the host's udev database.
+      - /run/udev:/run/udev:ro
+
+      # Our MediaMTX configuration.
+      - ./mediamtx/mediamtx.yml:/mediamtx.yml:ro
